@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: churn_postgres_dev
+    environment:
+      POSTGRES_DB: churn_prediction_db
+      POSTGRES_USER: churn_user
+      POSTGRES_PASSWORD: churn_dev_password
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - churn_dev_network
+    restart: unless-stopped
+
+  # Redis for development
+  redis:
+    image: redis:7-alpine
+    container_name: churn_redis_dev
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - churn_dev_network
+    restart: unless-stopped
+
+  # MLflow Tracking Server (Development)
+  mlflow:
+    image: python:3.10-slim
+    container_name: churn_mlflow_dev
+    environment:
+      - MLFLOW_BACKEND_STORE_URI=postgresql://churn_user:churn_dev_password@postgres:5432/churn_prediction_db
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+      - MLFLOW_SERVER_HOST=0.0.0.0
+      - MLFLOW_SERVER_PORT=5000
+    volumes:
+      - mlflow_dev_artifacts:/mlflow/artifacts
+    ports:
+      - "5000:5000"
+    networks:
+      - churn_dev_network
+    restart: unless-stopped
+    command: >
+      bash -c "
+        pip install mlflow psycopg2-binary &&
+        mlflow server 
+        --backend-store-uri postgresql://churn_user:churn_dev_password@postgres:5432/churn_prediction_db 
+        --default-artifact-root /mlflow/artifacts 
+        --host 0.0.0.0 
+        --port 5000
+      "
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_dev_data:
+    driver: local
+  mlflow_dev_artifacts:
+    driver: local
+  redis_dev_data:
+    driver: local
+
+networks:
+  churn_dev_network:
+    driver: bridge

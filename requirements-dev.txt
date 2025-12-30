@@ -1,0 +1,46 @@
+# Development Requirements
+# Install with: pip install -r requirements-dev.txt
+
+# Core dependencies from main requirements
+-r requirements.txt
+
+# Development tools
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+httpx==0.25.2  # For testing FastAPI
+
+# Code quality
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0
+mypy==1.7.1
+pre-commit==3.6.0
+
+# Documentation
+sphinx==7.2.6
+sphinx-rtd-theme==2.0.0
+myst-parser==2.0.0
+
+# Development utilities
+ipython==8.17.2
+jupyter==1.0.0
+notebook==7.0.6
+
+# Performance profiling
+memory-profiler==0.61.0
+line-profiler==4.1.1
+
+# Security scanning
+bandit==1.7.5
+safety==2.3.5
+
+# Database utilities
+alembic==1.13.1
+sqlalchemy[dev]==2.0.23
+
+# ML development
+jupyterlab==4.0.9
+seaborn==0.13.0
+plotly==5.17.0
